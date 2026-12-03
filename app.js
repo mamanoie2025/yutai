@@ -104,6 +104,8 @@
 
   function api(body) {
     body.accessToken = liff.getAccessToken();
+    // プロフィールの許可がないとき（チャネル同意の簡略化）に、GASがユーザーIDを確かめるために使う
+    try { body.idToken = typeof liff.getIDToken === 'function' ? liff.getIDToken() : null; } catch (e) { body.idToken = null; }
     var ctrl = window.AbortController ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 20000);
     return fetch(CFG.api, {
@@ -324,6 +326,21 @@
 
   /* ---------- はじめ ---------- */
 
+  // 「チャネル同意の簡略化」で、プロフィールの許可が後回しになっているときは、ここで許可の画面を出す
+  // （この画面には、LINE公式アカウントの友だち追加の選択肢も出る）。断られても先へ進む
+  function askProfilePermission() {
+    try {
+      if (!liff.permission || typeof liff.permission.query !== 'function') return Promise.resolve();
+      return liff.permission.query('profile').then(function (st) {
+        if (st && st.state === 'prompt' && typeof liff.permission.requestAll === 'function') {
+          return liff.permission.requestAll();
+        }
+      }).catch(function () {});
+    } catch (e) {
+      return Promise.resolve();
+    }
+  }
+
   function start() {
     if (!CFG.liffId || CFG.liffId === '__LIFF_ID__' || !/^https:\/\//.test(String(CFG.api || ''))) { showMessage('準備中です', '設定が終わっていません。'); return; }
     showLoading();
@@ -334,7 +351,7 @@
         return;
       }
       if (!liff.isLoggedIn()) { liff.login(); return; }
-      loadList();
+      askProfilePermission().then(loadList);
     }).catch(function () {
       showMessage('開けませんでした', 'LINEのトーク画面のメニュー「ご優待店」から、開き直してください。');
     });
