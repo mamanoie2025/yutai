@@ -1,11 +1,11 @@
 /* ママの家 ご優待店 — 片手で使えるように、大きな文字と画面下の大きなボタン */
 :root {
-  --ink: #2b2b2b;
-  --quiet: #6b6b6b;
+  --ink: #3f3431;     /* 墨茶 */
+  --quiet: #6f6560;   /* 薄墨茶 */
   --bg: #fbf8f4;
   --card: #ffffff;
   --line: #e6dfd6;
-  --accent: #a65240;  /* 白文字・薄い背景のどちらでもコントラスト4.5以上 */
+  --accent: #b03a58;  /* ローズ（ロゴの色）。白文字・薄い背景のどちらでもコントラスト4.5以上 */
   --accent-ink: #ffffff;
   --good: #2e8b57;
   --good-bg: #e7f5ec;
@@ -38,8 +38,14 @@ main { flex: 1; padding: 16px 14px 120px; }
 .card {
   display: block; width: 100%; text-align: left;
   background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
-  padding: 16px; margin: 0 0 12px; color: inherit; font: inherit;
+  padding: 0; margin: 0 0 14px; color: inherit; font: inherit; overflow: hidden;
+  box-shadow: 0 2px 8px rgba(63, 52, 49, .06);
 }
+.card-body { padding: 14px 16px 16px; }
+.photo { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--gray-bg); }
+.card-photo { border-bottom: 1px solid var(--line); }
+.coupon-photo { border-radius: var(--radius); margin: 4px 0 6px; }
+.top .logo { width: 36px; height: 36px; object-fit: contain; flex: none; }
 .card .name { font-size: 19px; font-weight: 700; }
 .card .area { color: var(--quiet); font-size: 14px; }
 .card .benefit { margin-top: 6px; }
@@ -47,7 +53,7 @@ main { flex: 1; padding: 16px 14px 120px; }
   display: inline-block; margin-top: 8px; padding: 4px 12px; border-radius: 999px;
   font-size: 14px; font-weight: 700; border: 1px solid;
 }
-.badge.ok { color: var(--accent); border-color: var(--accent); background: #fbefeb; }
+.badge.ok { color: var(--accent); border-color: var(--accent); background: #fbeef1; }
 .badge.done { color: var(--quiet); border-color: #c9c4bd; background: var(--gray-bg); }
 .coupon { text-align: center; }
 .coupon .store { font-size: 22px; font-weight: 700; margin: 8px 0 4px; }

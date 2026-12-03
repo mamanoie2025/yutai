@@ -69,7 +69,7 @@
     root.textContent = '';
     var isTest = CFG.env === 'dev' || (state.data && state.data.test);
     var top = el('header', { class: 'top' }, [
-      onBack ? el('button', { class: 'back', type: 'button', onclick: onBack, 'aria-label': '一覧にもどる' }, ['‹ 一覧']) : null,
+      onBack ? el('button', { class: 'back', type: 'button', onclick: onBack, 'aria-label': '一覧にもどる' }, ['‹ 一覧']) : logo(),
       el('h1', { text: title })
     ]);
     var main = el('main', null, body);
@@ -83,6 +83,21 @@
       top, main, foot]));
     if (bottom) root.appendChild(el('div', { class: 'bottom' }, [el('div', { class: 'inner' }, bottom)]));
     window.scrollTo(0, 0);
+  }
+
+  // ママの家のロゴ（img/logo.png）。置いていない・読めないときは出さない
+  function logo() {
+    var img = el('img', { class: 'logo', src: 'img/logo.png', alt: '子育て学校 ママの家', width: '40', height: '40' });
+    img.addEventListener('error', function () { if (img.parentNode) img.parentNode.removeChild(img); });
+    return img;
+  }
+
+  // お店の写真。読めないときは枠ごと消す
+  function photo(src, cls) {
+    if (!src) return null;
+    var img = el('img', { class: 'photo ' + (cls || ''), src: src, alt: '', loading: 'lazy', decoding: 'async' });
+    img.addEventListener('error', function () { if (img.parentNode) img.parentNode.removeChild(img); });
+    return img;
   }
 
   function showLoading(text) {
@@ -180,13 +195,16 @@
     var d = state.data;
     var cards = d.stores.map(function (s) {
       var used = s.used;
-      return el('button', { class: 'card', type: 'button', onclick: function () { showStore(s.id); } }, [
-        el('div', { class: 'name', text: s.name }),
-        s.area ? el('div', { class: 'area', text: s.area + (s.hours ? '　' + s.hours : '') }) : null,
-        el('div', { class: 'benefit', text: s.benefit }),
-        used
-          ? el('span', { class: 'badge done', text: '本日利用済み（' + used.time + '）' })
-          : el('span', { class: 'badge ok', text: 'きょう使えます' })
+      return el('button', { class: 'card' + (s.photo ? ' with-photo' : ''), type: 'button', onclick: function () { showStore(s.id); } }, [
+        photo(s.photo, 'card-photo'),
+        el('div', { class: 'card-body' }, [
+          el('div', { class: 'name', text: s.name }),
+          s.area ? el('div', { class: 'area', text: s.area + (s.hours ? '　' + s.hours : '') }) : null,
+          el('div', { class: 'benefit', text: s.benefit }),
+          used
+            ? el('span', { class: 'badge done', text: '本日利用済み（' + used.time + '）' })
+            : el('span', { class: 'badge ok', text: 'きょう使えます' })
+        ])
       ]);
     });
     var body = [el('p', { class: 'lead', text: 'お店を選んで、レジで画面を見せてください。各店舗1日1回まで使えます。' })];
@@ -218,6 +236,7 @@
     if (s.instagramUrl) links.push(el('button', { class: 'link', type: 'button', onclick: function () { openUrl(s.instagramUrl); } }, ['お店のInstagram']));
 
     var body = [el('div', { class: 'coupon' }, [
+      photo(s.photo, 'coupon-photo'),
       el('div', { class: 'store', text: s.name }),
       el('div', { class: 'benefit', text: s.benefit }),
       el('dl', null, rows),
