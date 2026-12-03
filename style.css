@@ -1,0 +1,122 @@
+/* ママの家 ご優待店 — 片手で使えるように、大きな文字と画面下の大きなボタン */
+:root {
+  --ink: #2b2b2b;
+  --quiet: #6b6b6b;
+  --bg: #fbf8f4;
+  --card: #ffffff;
+  --line: #e6dfd6;
+  --accent: #a65240;  /* 白文字・薄い背景のどちらでもコントラスト4.5以上 */
+  --accent-ink: #ffffff;
+  --good: #2e8b57;
+  --good-bg: #e7f5ec;
+  --gray-bg: #f0eeeb;
+  --radius: 14px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+}
+.app { max-width: 520px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
+.top {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 14px; background: var(--bg); border-bottom: 1px solid var(--line);
+}
+.top h1 { font-size: 18px; margin: 0; flex: 1; }
+.back {
+  border: 0; background: transparent; font-size: 17px; color: var(--accent);
+  padding: 10px 8px; min-height: 48px; min-width: 64px; text-align: left;
+}
+main { flex: 1; padding: 16px 14px 120px; }
+.lead { color: var(--quiet); font-size: 15px; margin: 0 0 12px; }
+.card {
+  display: block; width: 100%; text-align: left;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 16px; margin: 0 0 12px; color: inherit; font: inherit;
+}
+.card .name { font-size: 19px; font-weight: 700; }
+.card .area { color: var(--quiet); font-size: 14px; }
+.card .benefit { margin-top: 6px; }
+.badge {
+  display: inline-block; margin-top: 8px; padding: 4px 12px; border-radius: 999px;
+  font-size: 14px; font-weight: 700; border: 1px solid;
+}
+.badge.ok { color: var(--accent); border-color: var(--accent); background: #fbefeb; }
+.badge.done { color: var(--quiet); border-color: #c9c4bd; background: var(--gray-bg); }
+.coupon { text-align: center; }
+.coupon .store { font-size: 22px; font-weight: 700; margin: 8px 0 4px; }
+.coupon .benefit { font-size: 26px; font-weight: 800; line-height: 1.35; margin: 16px 0; }
+.coupon dl { text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 16px; margin: 16px 0; }
+.coupon dt { font-size: 13px; color: var(--quiet); margin-top: 8px; }
+.coupon dt:first-child { margin-top: 0; }
+.coupon dd { margin: 0; font-size: 18px; }
+.note { font-size: 14px; color: var(--quiet); }
+.staff { font-size: 14px; color: var(--quiet); border-top: 1px dashed var(--line); padding-top: 10px; margin-top: 14px; }
+.links { display: flex; gap: 10px; justify-content: center; margin: 12px 0; flex-wrap: wrap; }
+.link {
+  border: 1px solid var(--line); background: var(--card); border-radius: 999px;
+  padding: 10px 16px; font-size: 15px; color: var(--ink); min-height: 48px;
+}
+.bottom {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 6;
+  padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+  background: linear-gradient(to top, var(--bg) 70%, rgba(251, 248, 244, 0));
+}
+.bottom .inner { max-width: 520px; margin: 0 auto; }
+.btn {
+  display: block; width: 100%; min-height: 60px; border: 0; border-radius: 999px;
+  font-size: 20px; font-weight: 800; letter-spacing: .04em;
+  background: var(--accent); color: var(--accent-ink);
+}
+.btn:disabled { opacity: .55; }
+.btn.sub { background: transparent; color: var(--quiet); font-weight: 600; font-size: 17px; min-height: 52px; margin-top: 4px; }
+.dialog-back { position: fixed; inset: 0; background: rgba(0, 0, 0, .45); z-index: 10; display: flex; align-items: flex-end; }
+.dialog {
+  width: 100%; max-width: 520px; margin: 0 auto; background: var(--card);
+  border-radius: 20px 20px 0 0; padding: 24px 18px calc(18px + env(safe-area-inset-bottom)); text-align: center;
+}
+.dialog .q { font-size: 22px; font-weight: 800; line-height: 1.4; margin: 4px 0 8px; }
+.dialog .subtext { color: var(--quiet); margin: 0 0 18px; white-space: pre-line; }
+/* 利用済み画面 */
+.used { text-align: center; padding: 22px 16px; border-radius: 20px; margin-top: 4px; }
+.used.green {
+  background: linear-gradient(120deg, #e7f5ec, #d3eedc, #f1faf4, #d3eedc, #e7f5ec);
+  background-size: 400% 400%;
+  animation: flow 6s ease infinite;
+  border: 2px solid var(--good);
+}
+.used.gray { background: var(--gray-bg); border: 2px solid #c9c4bd; }
+@keyframes flow { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+.check {
+  width: 84px; height: 84px; border-radius: 50%; margin: 0 auto 8px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--good); color: #fff; font-size: 52px; font-weight: 900;
+  animation: pulse 1.6s ease-in-out infinite;
+}
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+.used .title { font-size: 22px; font-weight: 800; margin: 4px 0; }
+.used .store { font-size: 20px; font-weight: 700; }
+.used .benefit { font-size: 18px; }
+.used .when { font-size: 18px; margin-top: 10px; }
+.used .clock { font-size: 44px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: .02em; line-height: 1.2; }
+.used .clocknote { font-size: 13px; color: var(--quiet); }
+.used .receipt { font-size: 22px; font-weight: 800; margin-top: 10px; }
+.used.gray .title { color: var(--quiet); }
+.msg { text-align: center; padding: 32px 8px; }
+.msg .big { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+.spinner { width: 40px; height: 40px; border-radius: 50%; border: 4px solid var(--line); border-top-color: var(--accent); margin: 24px auto; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.alert { background: #fdecea; color: #8a1f11; border-radius: 12px; padding: 12px 14px; margin: 0 0 12px; font-size: 16px; }
+footer { padding: 18px 14px 160px; text-align: center; font-size: 13px; color: var(--quiet); }
+footer a { color: var(--quiet); }
+@media (prefers-reduced-motion: reduce) {
+  .used.green, .check, .spinner { animation-duration: 12s; }
+}
+.testbar { background: #3b5b8c; color: #fff; text-align: center; font-size: 14px; font-weight: 700; padding: 6px 10px; }
+.dialog .valid { white-space: pre-line; font-size: 15px; color: var(--ink); background: var(--good-bg); border-radius: 10px; padding: 8px 10px; margin: 0 0 16px; }
