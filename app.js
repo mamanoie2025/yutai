@@ -104,8 +104,6 @@
 
   function api(body) {
     body.accessToken = liff.getAccessToken();
-    // プロフィールの許可がないとき（チャネル同意の簡略化）に、GASがユーザーIDを確かめるために使う
-    try { body.idToken = typeof liff.getIDToken === 'function' ? liff.getIDToken() : null; } catch (e) { body.idToken = null; }
     var ctrl = window.AbortController ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 20000);
     return fetch(CFG.api, {
@@ -326,19 +324,27 @@
 
   /* ---------- はじめ ---------- */
 
-  // 「チャネル同意の簡略化」で、プロフィールの許可が後回しになっているときは、ここで許可の画面を出す
-  // （この画面には、LINE公式アカウントの友だち追加の選択肢も出る）。断られても先へ進む
+  // 「チャネル同意の簡略化」で、プロフィール（表示名）の許可が後回しになっているときは、許可の画面を1回だけ出す
+  // （この画面には、LINE公式アカウントの友だち追加の選択肢も出る）。断られても、使えなくても先へ進む。
+  // 本人確認とユーザーIDは、この許可がなくてもGASが行える
   function askProfilePermission() {
-    try {
-      if (!liff.permission || typeof liff.permission.query !== 'function') return Promise.resolve();
-      return liff.permission.query('profile').then(function (st) {
-        if (st && st.state === 'prompt' && typeof liff.permission.requestAll === 'function') {
-          return liff.permission.requestAll();
-        }
-      }).catch(function () {});
-    } catch (e) {
-      return Promise.resolve();
-    }
+    var KEY = 'yutai_asked_profile';
+    var asked = false;
+    try { asked = sessionStorage.getItem(KEY) === '1'; } catch (e) { /* 使えない環境 */ }
+    if (asked || !liff.permission || typeof liff.permission.query !== 'function') return Promise.resolve();
+    try { sessionStorage.setItem(KEY, '1'); } catch (e) { /* 使えない環境 */ }
+    var ask = new Promise(function (resolve) {
+      try {
+        liff.permission.query('profile').then(function (st) {
+          if (st && st.state === 'prompt' && typeof liff.permission.requestAll === 'function') {
+            return liff.permission.requestAll();
+          }
+        }).then(resolve, resolve);
+      } catch (e) { resolve(); }
+    });
+    // 許可の画面が閉じられないままでも、30秒たったら先へ進む
+    var limit = new Promise(function (resolve) { setTimeout(resolve, 30000); });
+    return Promise.race([ask, limit]);
   }
 
   function start() {
