@@ -132,6 +132,7 @@
     if (code === 'too_many') { showMessage('少し時間をおいてください', '短い時間に何度も操作されたため、いったん止めています。1分ほどたってから開き直してください。'); return true; }
     if (code === 'stopped') { showMessage('ご利用を止めています', 'くわしくはママの家までお問い合わせください。'); return true; }
     if (code === 'busy') { showMessage('混み合っています', '少し時間をおいてから、もう一度お試しください。', reloadButton()); return true; }
+    if (code === 'limit_today') { showMessage('今日はここまでです', '今日はこれ以上の操作を受け付けられません。明日またお試しください。'); return true; }
     return false;
   }
 
@@ -324,7 +325,7 @@
   /* ---------- はじめ ---------- */
 
   function start() {
-    if (!CFG.liffId || !CFG.api || /__/.test(CFG.liffId + CFG.api)) { showMessage('準備中です', '設定が終わっていません。'); return; }
+    if (!CFG.liffId || CFG.liffId === '__LIFF_ID__' || !/^https:\/\//.test(String(CFG.api || ''))) { showMessage('準備中です', '設定が終わっていません。'); return; }
     showLoading();
     liff.init({ liffId: CFG.liffId }).then(function () {
       if (!liff.isInClient()) {
